@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>General Bisection Method Calculator</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f7;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        
+        .container {
+            display: flex;
+            gap: 20px;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0px 4px 15px rgba(0, 0, 0, 0.2);
+            width: 950px;
+        }
+        
+        .left {
+            flex: 1;
+        }
+        
+        .right {
+            flex: 1;
+            background: #eef3fc;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #ccc;
+            overflow-y: auto;
+            max-height: 600px;
+        }
+        
+        h2 {
+            text-align: center;
+            color: #6495ED;
+        }
+        
+        label {
+            display: block;
+            margin-top: 12px;
+            font-weight: bold;
+        }
+        
+        input {
+            padding: 10px;
+            width: 100%;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            margin-top: 5px;
+        }
+        
+        button {
+            margin-top: 18px;
+            padding: 12px;
+            background: #6495ED;
+            border: none;
+            color: white;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+        }
+        
+        button:hover {
+            background: #4169E1;
+        }
+        
+        .output {
+            font-size: 15px;
+        }
+        
+        .steps {
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        
+        .steps p {
+            margin: 8px 0;
+            padding: 8px;
+            background: #fff;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="left">
+            <h2 style="color:rgb(17, 4, 9); background: rgb(231, 22, 147);">Created by Nirmal || Roll No: 84</h2>
+            <h2>General Bisection Method</h2>
+
+            <label for="equation">Enter Equation in x (use x^ for power):</label>
+            <input type="text" id="equation" value="x^3 - x^2 + x - 7">
+
+            <label for="accuracy">Decimal Places:</label>
+            <input type="number" id="accuracy" value="3">
+
+            <button onclick="bisectionMethod()">Find Root</button>
+        </div>
+
+        <div class="right">
+            <h3>Result</h3>
+            <div class="output" id="output">No result yet...</div>
+        </div>
+    </div>
+
+    <script>
+        // Parse the input equation into a function of x
+        function parseEquation(eq) {
+            eq = eq.replace(/\^/g, "**"); // replace ^ with **
+            return new Function("x", "return " + eq + ";");
+        }
+
+        // Automatically find an interval [a,b] where root exists
+        function findInterval(func) {
+            let start = -50,
+                end = 50; // search range
+            for (let i = start; i < end; i++) {
+                if (func(i) * func(i + 1) < 0) {
+                    return [i, i + 1];
+                }
+            }
+            return null; // no interval found
+        }
+
+        function bisectionMethod() {
+            let eq = document.getElementById("equation").value;
+            let decimal = parseInt(document.getElementById("accuracy").value);
+            let f;
+            try {
+                f = parseEquation(eq);
+            } catch {
+                document.getElementById("output").innerHTML = "<p style='color:red'>❌ Invalid equation!</p>";
+                return;
+            }
+
+            let interval = findInterval(f);
+            if (!interval) {
+                document.getElementById("output").innerHTML = "<p style='color:red'>❌ Cannot find a valid interval automatically! Try another equation.</p>";
+                return;
+            }
+
+            let [a, b] = interval;
+            let stepsHTML = "";
+            let mid, iteration = 0;
+            let tolerance = Math.pow(10, -decimal);
+
+            while ((b - a) >= tolerance) {
+                mid = (a + b) / 2;
+                iteration++;
+                stepsHTML += `<p><b>Iteration ${iteration}:</b> a=${a.toFixed(decimal)}, b=${b.toFixed(decimal)}, mid=${mid.toFixed(decimal)}, f(mid)=${f(mid).toFixed(decimal)} <br>➡️ Root lies between ${a.toFixed(decimal)} and ${b.toFixed(decimal)}</p>`;
+
+                if (f(mid) === 0) break;
+                if (f(mid) * f(a) < 0) b = mid;
+                else a = mid;
+            }
+
+            document.getElementById("output").innerHTML = `
+                <h4>✅ Root Found</h4>
+                <p><b>Approximate Root:</b> ${mid.toFixed(decimal)}</p>
+                <p><b>Total Iterations:</b> ${iteration}</p>
+                <div class="steps"><b>Steps:</b> ${stepsHTML}</div>
+            `;
+        }
+    </script>
+</body>
+
+</html>
